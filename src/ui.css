@@ -1,0 +1,180 @@
+/* OpaBlock — shared design tokens. Dark, minimal, "mission control". */
+:root {
+  --violet: #7c5cff;
+  --magenta: #c64cff;
+  --coral: #ff6f61;
+  --yellow: #ffe14d;
+  --grad: linear-gradient(135deg, var(--violet), var(--magenta) 55%, var(--coral));
+
+  --bg: #16131f;
+  --glass: rgb(255 255 255 / 0.06);
+  --glass-hi: rgb(255 255 255 / 0.1);
+  --hairline: rgb(255 255 255 / 0.13);
+  --text: #f4f4f6;
+  --muted: #c4bfd6;
+  --faint: #9d97b2;
+  --live: #3ddc97;
+
+  --font: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "SF Pro Display", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 15px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  background: transparent; /* html paints --bg; the glow layer sits between */
+}
+/* Fixed backdrop layer: covers the viewport at any scroll length. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.5), transparent 60%),
+    radial-gradient(1px 1px at 78% 9%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1px 1px at 64% 72%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 29% 86%, rgb(255 255 255 / 0.25), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 44%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1px 1px at 41% 37%, rgb(255 255 255 / 0.2), transparent 60%),
+    radial-gradient(120% 70% at 50% -10%, rgb(124 92 255 / 0.38), transparent 65%),
+    radial-gradient(90% 60% at 100% 110%, rgb(255 111 97 / 0.14), transparent 60%),
+    linear-gradient(180deg, #1d1929, #120f19),
+    var(--bg);
+}
+button { font: inherit; color: inherit; }
+a { color: var(--text); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--magenta); }
+
+/* Uppercase micro-label, wide tracking. */
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.wordmark img { display: block; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* Thin, oversized numerals. */
+.big-num {
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 22px;
+  background: var(--text);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--hairline); }
+.btn.ghost:hover { border-color: rgb(255 255 255 / 0.3); }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+.icon-btn:hover { color: var(--text); border-color: rgb(255 255 255 / 0.3); }
+
+:focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; }
+
+/* Slim toggle: <label class="toggle"><input type=checkbox><span class="track"></span></label> */
+.toggle { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+.toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.toggle .track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle .track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s cubic-bezier(.3, 1.4, .5, 1);
+}
+.toggle input:checked + .track { background: var(--grad); box-shadow: 0 0 14px rgb(198 76 255 / 0.45); }
+.toggle input:checked + .track::after { transform: translateX(18px); }
+.toggle input:focus-visible + .track { outline: 2px solid var(--magenta); outline-offset: 3px; }
+
+.notice {
+  border: 1px solid rgb(255 225 77 / 0.4);
+  background: rgb(255 225 77 / 0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.notice p { margin: 0; font-size: 14px; }
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 0 rgb(61 220 151 / 0.6);
+  animation: pulse 2.4s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgb(61 220 151 / 0.55); }
+  70% { box-shadow: 0 0 0 7px rgb(61 220 151 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(61 220 151 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+[hidden] { display: none !important; }

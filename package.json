@@ -1,0 +1,20 @@
+{
+  "name": "opablock",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Private, open-source ad and tracker blocker for Chrome, Edge, Firefox, Brave, Opera and Safari.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch-lists": "node scripts/fetch-lists.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs --zip",
+    "test": "node --test test/*.test.mjs"
+  },
+  "opablock": {
+    "geckoId": "opablock@opablock.app"
+  }
+}

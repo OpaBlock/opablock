@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpaBlock</title>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wordmark"><img src="../icons/logo.svg" alt="" width="22" height="22">OpaBlock</div>
+    <div class="status" id="status"><span class="live-dot"></span><span class="label" id="status-text">Shields active</span></div>
+  </header>
+
+  <section id="perm" class="notice perm" hidden>
+    <p>Allow site access so OpaBlock can also hide ads inside pages.</p>
+    <button id="grant" class="btn">Allow access</button>
+  </section>
+
+  <main class="stage">
+    <div class="host label" id="host">—</div>
+
+    <button class="power" id="power" aria-pressed="true" aria-describedby="power-state">
+      <span class="orbit" aria-hidden="true"></span>
+      <span class="core">
+        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+          <path d="M12 3v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M6.3 6.8a8 8 0 1 0 11.4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+      </span>
+    </button>
+    <div class="state" id="power-state">Protected</div>
+    <p class="hint" id="hint"></p>
+
+    <div class="readout" id="readout" hidden>
+      <div class="big-num" id="count">0</div>
+      <div class="label">Blocked on this page</div>
+    </div>
+  </main>
+
+  <footer class="bottom">
+    <div class="assurance">
+      <span class="label">Zero telemetry</span>
+      <span class="sep"></span>
+      <span class="label">Local only</span>
+    </div>
+    <button class="icon-btn" id="settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
+        <circle cx="16" cy="7" r="2"/>
+        <circle cx="10" cy="17" r="2"/>
+      </svg>
+    </button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

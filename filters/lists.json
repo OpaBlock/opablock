@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ads",
+    "name": "Ads",
+    "description": "Blocks ads and hides the empty spaces they leave (EasyList).",
+    "file": "easylist.txt",
+    "url": "https://easylist.to/easylist/easylist.txt",
+    "homepage": "https://easylist.to/",
+    "license": "GPL-3.0-or-later / CC-BY-SA-3.0",
+    "defaultEnabled": true
+  },
+  {
+    "id": "privacy",
+    "name": "Trackers",
+    "description": "Blocks tracking scripts, pixels and analytics (EasyPrivacy).",
+    "file": "easyprivacy.txt",
+    "url": "https://easylist.to/easylist/easyprivacy.txt",
+    "homepage": "https://easylist.to/",
+    "license": "GPL-3.0-or-later / CC-BY-SA-3.0",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cookies",
+    "name": "Cookie notices",
+    "description": "Hides cookie consent pop-ups (EasyList Cookie List). Can occasionally break a site.",
+    "file": "easylist-cookie.txt",
+    "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
+    "homepage": "https://easylist.to/",
+    "license": "GPL-3.0-or-later / CC-BY-SA-3.0",
+    "defaultEnabled": false
+  }
+]

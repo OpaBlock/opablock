@@ -1,0 +1,7 @@
+dist/
+node_modules/
+
+# Signing keys must never be committed
+keys/
+*.pem
+*.key

@@ -1,0 +1,5 @@
+# Keep LF everywhere so builds are byte-for-byte reproducible on any OS.
+* text=auto eol=lf
+*.png binary
+*.zip binary
+*.xpi binary

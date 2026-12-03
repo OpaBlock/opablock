@@ -1,0 +1,140 @@
+body { width: 340px; overflow: hidden; }
+
+/* Phones (Firefox for Android shows the popup full screen): fill the width,
+   centre the controls and give touch targets more room. */
+@media (pointer: coarse), (max-width: 480px) {
+  body {
+    width: auto;
+    min-height: 100vh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage { flex: 1; align-content: center; padding-block: 32px; }
+  .power { width: 172px; height: 172px; }
+  .core { width: 136px; height: 136px; }
+  .core svg { width: 40px; height: 40px; }
+  .bottom { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .icon-btn { width: 44px; height: 44px; }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 0;
+}
+.status { display: flex; align-items: center; gap: 8px; }
+body.off .live-dot { background: var(--faint); animation: none; box-shadow: none; }
+
+.perm { margin: 14px 20px 0; }
+
+.stage {
+  display: grid;
+  justify-items: center;
+  padding: 26px 20px 22px;
+  text-align: center;
+}
+.host {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  margin-bottom: 26px;
+}
+
+/* ---- power button ---- */
+.power {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.power:disabled { cursor: default; opacity: 0.6; }
+.orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--violet), var(--magenta), var(--coral), var(--yellow) 78%, transparent 86%, var(--violet));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: spin 9s linear infinite;
+  filter: drop-shadow(0 0 10px rgb(198 76 255 / 0.6));
+  transition: opacity 0.4s;
+}
+.power::before { /* soft halo */
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(198 76 255 / 0.4), transparent);
+  transition: opacity 0.4s;
+}
+.core {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.10), transparent 60%),
+    linear-gradient(160deg, #3a3350, #221d31);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px rgb(0 0 0 / 0.35);
+  transition: transform 0.2s, color 0.3s;
+}
+.core svg { filter: drop-shadow(0 0 8px rgb(198 76 255 / 0.9)); transition: filter 0.3s; }
+.power:hover .core { transform: scale(1.03); }
+.power:active .core { transform: scale(0.97); }
+
+.power[aria-pressed="false"] .orbit,
+.power[aria-pressed="false"]::before { opacity: 0; }
+.power[aria-pressed="false"] .core { color: var(--muted); }
+.power[aria-pressed="false"] .core svg { filter: none; }
+.power[aria-pressed="false"] { box-shadow: inset 0 0 0 1px var(--hairline); }
+
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.state {
+  margin-top: 18px;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.hint { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.hint:empty { display: none; }
+
+.readout { margin-top: 24px; display: grid; gap: 8px; justify-items: center; }
+.readout .big-num {
+  background: linear-gradient(180deg, #fff, #b9b3cc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- bottom bar ---- */
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 12px 20px;
+  border-top: 1px solid var(--hairline);
+  background: rgb(255 255 255 / 0.05);
+}
+.assurance { display: flex; align-items: center; gap: 10px; }
+.assurance .label { font-size: 11px; color: var(--muted); }
+.sep { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpaBlock · Control</title>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><img src="../icons/logo.svg" alt="" width="24" height="24">OpaBlock</div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#privacy">Privacy</a>
+      <a href="#lists">Filters</a>
+      <a href="#sites">Sites</a>
+      <a href="#custom">Custom</a>
+      <a href="#backup">Backup</a>
+    </nav>
+    <div class="status"><span class="live-dot"></span><span class="label" id="version"></span></div>
+  </header>
+
+  <div class="wrap">
+    <section id="perm" class="notice" hidden>
+      <p><strong>One more step.</strong> Allow site access so OpaBlock can hide ads inside pages. Request blocking already works without it.</p>
+      <button id="grant" class="btn">Allow access</button>
+    </section>
+
+    <section class="hero">
+      <div class="label">Control center</div>
+      <h1>Nothing leaves<br><span class="grad-text">your browser.</span></h1>
+      <div class="readouts">
+        <div class="readout"><div class="big-num" id="stat-rules">—</div><div class="label">Blocking rules</div></div>
+        <div class="readout"><div class="big-num" id="stat-hiding">—</div><div class="label">Hiding rules</div></div>
+        <div class="readout"><div class="big-num">0</div><div class="label">Servers contacted</div></div>
+        <div class="readout"><div class="big-num" id="stat-paused">—</div><div class="label">Sites paused</div></div>
+      </div>
+    </section>
+
+    <section class="panel glass" id="privacy">
+      <div class="panel-head"><span class="idx">01</span><h2>Privacy</h2></div>
+      <dl class="spec">
+        <div><dt>Telemetry &amp; analytics</dt><dd>None</dd></div>
+        <div><dt>Network access</dt><dd>Blocked by security policy <code>connect-src 'self'</code></dd></div>
+        <div><dt>Pages you visit</dt><dd>Never seen. The browser's built-in rule engine does the blocking</dd></div>
+        <div><dt>Settings storage</dt><dd>This device only, never synced to an account</dd></div>
+        <div><dt>Remote code &amp; list updates</dt><dd>None. Lists ship inside each release</dd></div>
+        <div><dt>Source</dt><dd>Open source, GPLv3, reproducible builds</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel glass" id="lists">
+      <div class="panel-head"><span class="idx">02</span><h2>Filter lists</h2></div>
+      <div id="list-rows" class="rows"></div>
+    </section>
+
+    <section class="panel glass" id="sites">
+      <div class="panel-head"><span class="idx">03</span><h2>Paused sites</h2></div>
+      <p class="muted">Blocking is off on these sites and their subdomains.</p>
+      <form id="allow-form" class="field-row">
+        <input id="allow-input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" aria-label="Site to pause">
+        <button class="btn" type="submit">Pause site</button>
+      </form>
+      <p class="error" id="allow-error" role="alert"></p>
+      <ul id="allowlist" class="chips"></ul>
+      <p class="muted empty" id="allow-empty">No paused sites.</p>
+    </section>
+
+    <section class="panel glass" id="custom">
+      <div class="panel-head"><span class="idx">04</span><h2>Custom filters</h2></div>
+      <p class="muted">One per line, Adblock Plus syntax. <code>||ads.example.com^</code> blocks a domain; <code>example.com##.promo</code> hides an element.</p>
+      <textarea id="custom-text" rows="8" spellcheck="false" aria-label="Custom filters"></textarea>
+      <div class="actions">
+        <button id="custom-save" class="btn">Apply</button>
+        <span id="custom-status" class="muted" role="status"></span>
+      </div>
+      <ul id="custom-problems" class="problems"></ul>
+    </section>
+
+    <section class="panel glass" id="backup">
+      <div class="panel-head"><span class="idx">05</span><h2>Backup</h2></div>
+      <p class="muted">Export settings to a file on this computer, or restore them.</p>
+      <div class="actions">
+        <button id="export" class="btn ghost">Export</button>
+        <label class="btn ghost file-btn">Import<input id="import" type="file" accept="application/json,.json"></label>
+        <span id="backup-status" class="muted" role="status"></span>
+      </div>
+    </section>
+
+    <footer class="foot label">
+      Filter lists by <a href="https://easylist.to/" target="_blank" rel="noreferrer">EasyList</a> (GPLv3) · OpaBlock is free software (GPLv3)
+    </footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
