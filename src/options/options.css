@@ -172,3 +172,16 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--ma
 .foot { text-align: center; padding-top: 28px; font-size: 12px; color: var(--faint); line-height: 2; }
 .foot a { color: var(--muted); }
 .panel > p.empty { margin: 16px 0 0; font-size: 15px; }
+
+.row .meta { align-items: center; }
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--magenta);
+  font: 600 13px var(--font);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:disabled { color: var(--faint); cursor: default; }

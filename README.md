@@ -2,15 +2,17 @@
 
 A fast, private, open-source ad and tracker blocker for **Chrome, Edge, Brave, Opera, Firefox and Safari**.
 
-**Nothing you browse leaves your browser.** OpaBlock has no servers, no telemetry and no remote updates,
-and the browser itself enforces that the extension cannot connect to the internet. See [PRIVACY.md](PRIVACY.md).
+**Nothing you browse leaves your browser.** OpaBlock has no telemetry, no account and no backend. Its only
+connection is an optional daily download of signed, public YouTube fixes, and the browser itself enforces that
+it can reach nothing else. See [PRIVACY.md](PRIVACY.md).
 
 ## Why you can trust it
 
 | Promise | How it is enforced, and how to check it |
 |---|---|
-| No outgoing connections | `content_security_policy` in the manifest sets `connect-src 'self'`. Any `fetch`/XHR/WebSocket to the internet is refused by the browser. Try `fetch('https://example.com')` in the settings page's DevTools console and it fails. |
-| OpaBlock can't see your browsing | Blocking uses `declarativeNetRequest`: the browser matches requests against rules internally. There is no `webRequest` permission and no history permission. |
+| One connection, download only | `content_security_policy` sets `connect-src 'self' https://opablock.github.io`. The browser refuses every other address. Try `fetch('https://example.com')` in the settings page's DevTools console and it fails. The one allowed request sends no cookies, IDs or referrer, and can be switched off. |
+| Fixes can't be tampered with | The YouTube fixes file is signed (ECDSA P-256) and checked against the public key in [src/lib/feed-key.js](src/lib/feed-key.js). It holds data only, never code, and older versions are rejected. Every change is public in [docs/feed/](docs/feed/). |
+| Your browsing stays private | Blocking uses `declarativeNetRequest`: the browser matches requests internally. On Firefox, which has no count API, OpaBlock counts stopped requests per tab in memory to show the badge; addresses are never stored or sent. |
 | No hidden code | Zero runtime dependencies, no minification, no bundler. All of the extension's code is plain, readable JavaScript in [src/](src/) (about 1,000 lines plus filter data). |
 | Settings stay local | Only `chrome.storage.local` is used, never `storage.sync`. |
 | No web-accessible resources | Websites cannot detect or fingerprint the extension through exposed files. |
@@ -24,7 +26,11 @@ and the browser itself enforces that the extension cannot connect to the interne
 - One-click pause per site from the toolbar popup.
 - Custom filters in Adblock Plus syntax.
 - Settings backup and restore to a local file.
-- Blocked-request count on the toolbar badge (Chromium browsers).
+- **YouTube ad removal:** strips ad entries from YouTube's player data so the player has no ads to play,
+  and hides ad slots in feeds and search.
+- **Fast YouTube fixes:** a daily, signed update of the YouTube rules (see below). Optional.
+- Blocked-request count on the toolbar badge.
+- Firefox for Android support.
 
 ## Install (development)
 
@@ -86,15 +92,31 @@ filters/*.txt ──(scripts/build.mjs + src/lib/abp.js)──► rulesets/<list
   user origin so pages can't override them. Site-specific rules are injected when the page starts loading.
 - **Paused sites:** a single dynamic `allowAllRequests` rule.
 
+## Publishing YouTube fixes
+
+YouTube changes its ads often. Fixes reach users without a new release through a signed data file served by
+GitHub Pages from [docs/](docs/):
+
+```bash
+# edit docs/feed/youtube.json (field paths to strip, selectors to hide), then:
+npm run feed:sign    # bumps the version and writes docs/feed/youtube.json.sig
+git add docs/feed && git commit -m "YouTube fixes" && git push
+```
+
+Installs pick it up within a day. Signing needs the private key in `keys/feed-signing-key.pem`, which is
+git-ignored. Keep a backup: without it, existing installs won't accept new fixes. `npm run feed:keygen`
+creates a key once; a new key only takes effect for users after an extension update ships its public key.
+
 ## Limitations
 
 OpaBlock is built on Manifest V3's declarative blocking API, which is what makes the privacy guarantees
 above possible. That API can't run everything uBlock Origin can. The build skips, and reports:
 
-- **Scriptlet injection** (`##+js(...)`) and **procedural cosmetic filters** (`:has-text`, `:xpath`…). Some
-  sites, notably YouTube, rely on these to remove ads, so expect some video ads to get through.
+- **Generic scriptlet injection** (`##+js(...)`) and **procedural cosmetic filters** (`:has-text`, `:xpath`…).
+  YouTube has a dedicated built-in module instead.
+- **Server-side inserted video ads** (Twitch, and streaming services' ad tiers) are part of the video stream and
+  can't be blocked by any extension reliably.
 - `$popup`, `$csp`, `$redirect`, `$removeparam` and regular-expression filters.
-- On Firefox, the blocked-request count isn't available (no browser API), but blocking works the same.
 
 ## License
 

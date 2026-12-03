@@ -40,6 +40,47 @@ async function renderLists() {
   $('stat-hiding').textContent = on.reduce((n, l) => n + l.cosmeticFilters, 0).toLocaleString();
 }
 
+// ---------------------------------------------------------------- YouTube
+
+function timeAgo(ms) {
+  const min = Math.round((Date.now() - ms) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
+async function renderYouTube() {
+  const { youtube = true, feed = true } = await store.get(['youtube', 'feed']);
+  $('yt-toggle').checked = youtube;
+  $('feed-toggle').checked = feed;
+  $('feed-toggle').disabled = !youtube;
+  $('feed-check').disabled = !youtube || !feed;
+  const live = youtube && feed;
+  $('stat-servers').textContent = live ? '1' : '0';
+  $('stat-servers-label').textContent = live ? 'Servers · download only' : 'Servers contacted';
+  $('spec-network').replaceChildren(...(live
+    ? ['One read-only daily download from ', el('code', { textContent: 'opablock.github.io' }),
+      ', sending nothing about you. Everything else is blocked by the security policy']
+    : ['None. The security policy blocks every connection; fast YouTube fixes are off']));
+
+  const info = await chrome.runtime.sendMessage({ type: 'feed:info' }).catch(() => null);
+  if (!info || info.error) { $('feed-info').textContent = ''; return; }
+  const parts = [`Fixes v${info.version} (${info.source === 'download' ? 'downloaded' : 'built in'})`];
+  if (info.status?.checkedAt) parts.push(`checked ${timeAgo(info.status.checkedAt)}`);
+  if (info.status?.error) parts.push(`last check failed: ${info.status.error}`);
+  $('feed-info').textContent = parts.join(' · ');
+}
+
+$('yt-toggle').addEventListener('change', (e) => store.set({ youtube: e.target.checked }));
+$('feed-toggle').addEventListener('change', (e) => store.set({ feed: e.target.checked }));
+$('feed-check').addEventListener('click', async () => {
+  $('feed-check').disabled = true;
+  $('feed-info').textContent = 'Checking…';
+  await chrome.runtime.sendMessage({ type: 'feed:check' }).catch(() => null);
+  await renderYouTube();
+});
+
 // ---------------------------------------------------------------- allowlist
 
 async function renderAllowlist() {
@@ -111,7 +152,7 @@ $('custom-save').addEventListener('click', async () => {
 // ---------------------------------------------------------------- backup
 
 $('export').addEventListener('click', async () => {
-  const data = await store.get(['lists', 'allowlist', 'customFilters']);
+  const data = await store.get(['lists', 'allowlist', 'customFilters', 'youtube', 'feed']);
   const blob = new Blob([JSON.stringify({ opablock: 1, ...data }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   el('a', { href: url, download: 'opablock-settings.json' }).click();
@@ -131,6 +172,8 @@ $('import').addEventListener('change', async (e) => {
     }
     if (Array.isArray(data.allowlist)) next.allowlist = data.allowlist.map(toASCIIHost).filter(Boolean);
     if (typeof data.customFilters === 'string') next.customFilters = data.customFilters;
+    if (typeof data.youtube === 'boolean') next.youtube = data.youtube;
+    if (typeof data.feed === 'boolean') next.feed = data.feed;
     await store.set(next);
     await loadCustom();
     $('backup-status').textContent = 'Settings restored.';
@@ -153,11 +196,12 @@ async function main() {
     });
   }
 
-  await Promise.all([renderLists(), renderAllowlist(), loadCustom()]);
+  await Promise.all([renderLists(), renderAllowlist(), loadCustom(), renderYouTube()]);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes.allowlist) renderAllowlist();
     if (changes.lists) renderLists();
+    if (changes.youtube || changes.feed || changes.feedState || changes.feedStatus) renderYouTube();
   });
 }
 

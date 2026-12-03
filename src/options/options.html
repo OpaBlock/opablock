@@ -13,6 +13,7 @@
     <nav class="nav" aria-label="Sections">
       <a href="#privacy">Privacy</a>
       <a href="#lists">Filters</a>
+      <a href="#youtube">YouTube</a>
       <a href="#sites">Sites</a>
       <a href="#custom">Custom</a>
       <a href="#backup">Backup</a>
@@ -32,7 +33,7 @@
       <div class="readouts">
         <div class="readout"><div class="big-num" id="stat-rules">—</div><div class="label">Blocking rules</div></div>
         <div class="readout"><div class="big-num" id="stat-hiding">—</div><div class="label">Hiding rules</div></div>
-        <div class="readout"><div class="big-num">0</div><div class="label">Servers contacted</div></div>
+        <div class="readout"><div class="big-num" id="stat-servers">—</div><div class="label" id="stat-servers-label">Servers contacted</div></div>
         <div class="readout"><div class="big-num" id="stat-paused">—</div><div class="label">Sites paused</div></div>
       </div>
     </section>
@@ -41,10 +42,10 @@
       <div class="panel-head"><span class="idx">01</span><h2>Privacy</h2></div>
       <dl class="spec">
         <div><dt>Telemetry &amp; analytics</dt><dd>None</dd></div>
-        <div><dt>Network access</dt><dd>Blocked by security policy <code>connect-src 'self'</code></dd></div>
-        <div><dt>Pages you visit</dt><dd>Never seen. The browser's built-in rule engine does the blocking</dd></div>
+        <div><dt>Network access</dt><dd id="spec-network">Locked by security policy to one address: <code>opablock.github.io</code></dd></div>
+        <div><dt>Pages you visit</dt><dd>Never stored or sent. The browser's built-in rule engine does the blocking</dd></div>
         <div><dt>Settings storage</dt><dd>This device only, never synced to an account</dd></div>
-        <div><dt>Remote code &amp; list updates</dt><dd>None. Lists ship inside each release</dd></div>
+        <div><dt>Remote code</dt><dd>None. All code ships inside each release; only signed YouTube fixes (data, not code) update in between</dd></div>
         <div><dt>Source</dt><dd>Open source, GPLv3, reproducible builds</dd></div>
       </dl>
     </section>
@@ -54,8 +55,29 @@
       <div id="list-rows" class="rows"></div>
     </section>
 
+    <section class="panel glass" id="youtube">
+      <div class="panel-head"><span class="idx">03</span><h2>YouTube</h2></div>
+      <div class="rows">
+        <div class="row">
+          <div>
+            <div class="title">Block YouTube ads</div>
+            <div class="desc">Removes video ads before they play, plus ad slots in feeds and search.</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="yt-toggle" role="switch" aria-label="Block YouTube ads"><span class="track"></span></label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="title">Fast YouTube fixes</div>
+            <div class="desc">YouTube changes its ads often. Once a day, OpaBlock downloads a small public file of fixes from <code>opablock.github.io</code> and checks its signature before use. Nothing about you is sent.</div>
+            <div class="meta"><span id="feed-info">—</span><button class="link-btn" id="feed-check" type="button">Check now</button></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="feed-toggle" role="switch" aria-label="Fast YouTube fixes"><span class="track"></span></label>
+        </div>
+      </div>
+    </section>
+
     <section class="panel glass" id="sites">
-      <div class="panel-head"><span class="idx">03</span><h2>Paused sites</h2></div>
+      <div class="panel-head"><span class="idx">04</span><h2>Paused sites</h2></div>
       <p class="muted">Blocking is off on these sites and their subdomains.</p>
       <form id="allow-form" class="field-row">
         <input id="allow-input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" aria-label="Site to pause">
@@ -67,7 +89,7 @@
     </section>
 
     <section class="panel glass" id="custom">
-      <div class="panel-head"><span class="idx">04</span><h2>Custom filters</h2></div>
+      <div class="panel-head"><span class="idx">05</span><h2>Custom filters</h2></div>
       <p class="muted">One per line, Adblock Plus syntax. <code>||ads.example.com^</code> blocks a domain; <code>example.com##.promo</code> hides an element.</p>
       <textarea id="custom-text" rows="8" spellcheck="false" aria-label="Custom filters"></textarea>
       <div class="actions">
@@ -78,7 +100,7 @@
     </section>
 
     <section class="panel glass" id="backup">
-      <div class="panel-head"><span class="idx">05</span><h2>Backup</h2></div>
+      <div class="panel-head"><span class="idx">06</span><h2>Backup</h2></div>
       <p class="muted">Export settings to a file on this computer, or restore them.</p>
       <div class="actions">
         <button id="export" class="btn ghost">Export</button>

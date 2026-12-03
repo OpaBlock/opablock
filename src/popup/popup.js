@@ -26,7 +26,12 @@ async function showBlockedCount(tabId) {
     $('count').textContent = blocked.length.toLocaleString();
     $('readout').hidden = false;
   } catch {
-    // Not available in this browser; the toolbar badge still shows the count.
+    // Firefox: no getMatchedRules. The background keeps the count on the badge.
+    try {
+      const text = await chrome.action.getBadgeText({ tabId });
+      $('count').textContent = (parseInt(text, 10) || 0).toLocaleString();
+      $('readout').hidden = false;
+    } catch { /* no count available */ }
   }
 }
 

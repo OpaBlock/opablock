@@ -13,6 +13,7 @@ import { compileFilters } from '../src/lib/abp.js';
 import { renderLogo, encodePNG } from './lib/icons.mjs';
 import { validateRules } from './lib/validate.mjs';
 import { zipDirectory } from './lib/zip.mjs';
+import { FEED_HOST, parseFeed, verifyFeed } from '../src/lib/feed.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -30,7 +31,8 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self'",
-  "connect-src 'self'", // the extension cannot talk to any server
+  // The extension can reach nothing but its own files and the signed fixes feed.
+  `connect-src 'self' ${FEED_HOST}`,
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -50,7 +52,7 @@ function manifest(target, rulesets) {
       default_icon: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png' },
     },
     background: { service_worker: 'background.js', type: 'module' },
-    permissions: ['declarativeNetRequest', 'storage', 'scripting', 'activeTab'],
+    permissions: ['declarativeNetRequest', 'storage', 'scripting', 'activeTab', 'alarms'],
     host_permissions: ['<all_urls>'],
     content_scripts: [{
       matches: ['http://*/*', 'https://*/*'],
@@ -69,6 +71,8 @@ function manifest(target, rulesets) {
   }
   if (target === 'firefox') {
     m.background = { scripts: ['background.js'], type: 'module' };
+    // Firefox has no API to count blocked requests; observe aborted ones instead.
+    m.permissions.push('webRequest');
     m.browser_specific_settings = {
       gecko: {
         id: pkg.opablock.geckoId,
@@ -135,6 +139,17 @@ const meta = {
   })),
 };
 
+// ------------------------------------------------------------------ fixes feed
+
+const feedFile = path.join(ROOT, 'docs', 'feed', 'youtube.json');
+const feedText = fs.readFileSync(feedFile, 'utf8');
+const feedSig = fs.existsSync(`${feedFile}.sig`) ? fs.readFileSync(`${feedFile}.sig`, 'utf8').trim() : '';
+const feed = parseFeed(feedText);
+if (!(await verifyFeed(feedText, feedSig))) {
+  console.error('docs/feed/youtube.json is not signed by the key in src/lib/feed-key.js. Run "npm run feed:sign".');
+  process.exit(1);
+}
+
 // ------------------------------------------------------------------ emit
 
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -153,6 +168,7 @@ for (const target of ['chrome', 'firefox']) {
     fs.writeFileSync(path.join(out, 'rulesets', `${c.list.id}.cosmetic.json`), JSON.stringify(c.cosmetic));
   }
   fs.writeFileSync(path.join(out, 'rulesets', 'meta.json'), JSON.stringify(meta, null, 2));
+  fs.writeFileSync(path.join(out, 'rulesets', 'youtube-feed.json'), feedText);
   for (const [name, png] of icons) fs.writeFileSync(path.join(out, 'icons', name), png);
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(out, 'LICENSE'));
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest(target, lists), null, 2));
@@ -175,6 +191,7 @@ for (const c of compiled) {
     + (reasons ? `  [${reasons}]` : ''));
   if (c.list.defaultEnabled) defaultRules += c.rules.length;
 }
+console.log(`  youtube   feed v${feed.version}: ${feed.youtube.prune.length} prune paths, ${feed.youtube.hide.length} hide selectors`);
 console.log(`  enabled by default: ${defaultRules} DNR rules`
   + (defaultRules > CHROME_GUARANTEED_RULES ? ` (WARNING: above Chrome's guaranteed ${CHROME_GUARANTEED_RULES})` : ''));
 console.log(`  output: ${path.relative(ROOT, DIST)}/chrome, ${path.relative(ROOT, DIST)}/firefox`);

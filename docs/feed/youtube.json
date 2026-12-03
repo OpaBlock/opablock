@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "version": 202612031228,
+  "youtube": {
+    "prune": [
+      "adPlacements",
+      "adSlots",
+      "playerAds",
+      "adBreakHeartbeatParams",
+      "playerResponse.adPlacements",
+      "playerResponse.adSlots",
+      "playerResponse.playerAds",
+      "playerResponse.adBreakHeartbeatParams"
+    ],
+    "hide": [
+      "#masthead-ad",
+      "#player-ads",
+      "#panels > ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]",
+      "ytd-ad-slot-renderer",
+      "ytd-in-feed-ad-layout-renderer",
+      "ytd-banner-promo-renderer",
+      "ytd-statement-banner-renderer",
+      "ytd-display-ad-renderer",
+      "ytd-promoted-sparkles-web-renderer",
+      "ytd-promoted-video-renderer",
+      "ytd-companion-slot-renderer",
+      "ytd-action-companion-ad-renderer",
+      "ytd-player-legacy-desktop-watch-ads-renderer",
+      "ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)",
+      "ytd-rich-section-renderer:has(ytd-statement-banner-renderer)",
+      "ytd-search-pyv-renderer",
+      ".ytp-ad-overlay-container",
+      ".ytp-ad-overlay-slot",
+      "ytm-promoted-sparkles-web-renderer",
+      "ytm-companion-ad-renderer",
+      "ytm-promoted-video-renderer",
+      "ad-slot-renderer",
+      "ytm-rich-item-renderer:has(> ad-slot-renderer)"
+    ]
+  }
+}
