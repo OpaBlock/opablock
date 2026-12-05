@@ -44,7 +44,7 @@ function manifest(target, rulesets) {
     manifest_version: 3,
     name: 'OpaBlock',
     version: pkg.version,
-    description: 'Fast, private ad and tracker blocker. No telemetry, no servers, nothing leaves your browser.',
+    description: 'Fast, private ad and tracker blocker. No telemetry, no tracking, nothing about you leaves your browser.',
     icons,
     action: {
       default_title: 'OpaBlock',
@@ -56,7 +56,7 @@ function manifest(target, rulesets) {
     host_permissions: ['<all_urls>'],
     content_scripts: [{
       matches: ['http://*/*', 'https://*/*'],
-      js: ['content.js'],
+      js: ['wall.js', 'content.js'],
       run_at: 'document_start',
       all_frames: true,
     }],
@@ -176,6 +176,13 @@ for (const target of ['chrome', 'firefox']) {
     const file = path.join(DIST, `opablock-${target}-${pkg.version}.zip`);
     zipDirectory(out, file);
     console.log(`packaged ${path.relative(ROOT, file)}`);
+    if (target === 'firefox') {
+      // Same file with an .xpi name, for "Install Add-on From File" in
+      // Firefox Developer Edition / Nightly (unsigned, for local testing).
+      const xpi = file.replace(/\.zip$/, '.xpi');
+      fs.copyFileSync(file, xpi);
+      console.log(`packaged ${path.relative(ROOT, xpi)}  (unsigned: Developer Edition testing only)`);
+    }
   }
 }
 
@@ -191,7 +198,7 @@ for (const c of compiled) {
     + (reasons ? `  [${reasons}]` : ''));
   if (c.list.defaultEnabled) defaultRules += c.rules.length;
 }
-console.log(`  youtube   feed v${feed.version}: ${feed.youtube.prune.length} prune paths, ${feed.youtube.hide.length} hide selectors`);
+console.log(`  feed      v${feed.version}: youtube ${feed.youtube.prune.length} prune paths, ${feed.youtube.hide.length} hide selectors; walls ${feed.antiAdblock.hide.length} hide rules, ${feed.antiAdblock.always.length} always-remove sites`);
 console.log(`  enabled by default: ${defaultRules} DNR rules`
   + (defaultRules > CHROME_GUARANTEED_RULES ? ` (WARNING: above Chrome's guaranteed ${CHROME_GUARANTEED_RULES})` : ''));
 console.log(`  output: ${path.relative(ROOT, DIST)}/chrome, ${path.relative(ROOT, DIST)}/firefox`);

@@ -28,5 +28,15 @@
     "homepage": "https://easylist.to/",
     "license": "GPL-3.0-or-later / CC-BY-SA-3.0",
     "defaultEnabled": false
+  },
+  {
+    "id": "antiadblock",
+    "name": "Ad-blocker warnings",
+    "description": "Removes “please disable your ad blocker” walls: the Adblock Warning Removal List plus automatic detection of new ones.",
+    "file": "antiadblock.txt",
+    "url": "https://easylist-downloads.adblockplus.org/antiadblockfilters.txt",
+    "homepage": "https://github.com/easylist/antiadblockfilters",
+    "license": "GPL-3.0-or-later / CC-BY-SA-3.0",
+    "defaultEnabled": true
   }
 ]

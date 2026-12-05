@@ -138,3 +138,21 @@ body.off .live-dot { background: var(--faint); animation: none; box-shadow: none
 .assurance { display: flex; align-items: center; gap: 10px; }
 .assurance .label { font-size: 11px; color: var(--muted); }
 .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+
+/* ---- ad-blocker wall tools ---- */
+.wall-tools {
+  margin-top: 22px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.check input { accent-color: var(--magenta); width: 16px; height: 16px; margin: 0; }
+.wall-tools .hint { margin: 0; }

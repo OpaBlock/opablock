@@ -81,6 +81,22 @@ $('feed-check').addEventListener('click', async () => {
   await renderYouTube();
 });
 
+// ---------------------------------------------------------------- wall sites
+
+async function renderWallSites() {
+  const { wallSites = [] } = await store.get('wallSites');
+  $('wallsites').replaceChildren(...wallSites.map((host) => {
+    const rm = el('button', { type: 'button', textContent: '×', title: `Stop always removing walls on ${host}` });
+    rm.setAttribute('aria-label', `Remove ${host}`);
+    rm.addEventListener('click', async () => {
+      const { wallSites: cur = [] } = await store.get('wallSites');
+      await store.set({ wallSites: cur.filter((h) => h !== host) });
+    });
+    return el('li', {}, el('span', { textContent: host }), rm);
+  }));
+  $('wall-empty').hidden = wallSites.length > 0;
+}
+
 // ---------------------------------------------------------------- allowlist
 
 async function renderAllowlist() {
@@ -152,7 +168,7 @@ $('custom-save').addEventListener('click', async () => {
 // ---------------------------------------------------------------- backup
 
 $('export').addEventListener('click', async () => {
-  const data = await store.get(['lists', 'allowlist', 'customFilters', 'youtube', 'feed']);
+  const data = await store.get(['lists', 'allowlist', 'customFilters', 'youtube', 'feed', 'wallSites']);
   const blob = new Blob([JSON.stringify({ opablock: 1, ...data }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   el('a', { href: url, download: 'opablock-settings.json' }).click();
@@ -171,6 +187,7 @@ $('import').addEventListener('change', async (e) => {
       next.lists = Object.fromEntries(Object.entries(data.lists).filter(([, v]) => typeof v === 'boolean'));
     }
     if (Array.isArray(data.allowlist)) next.allowlist = data.allowlist.map(toASCIIHost).filter(Boolean);
+    if (Array.isArray(data.wallSites)) next.wallSites = data.wallSites.map(toASCIIHost).filter(Boolean);
     if (typeof data.customFilters === 'string') next.customFilters = data.customFilters;
     if (typeof data.youtube === 'boolean') next.youtube = data.youtube;
     if (typeof data.feed === 'boolean') next.feed = data.feed;
@@ -196,10 +213,11 @@ async function main() {
     });
   }
 
-  await Promise.all([renderLists(), renderAllowlist(), loadCustom(), renderYouTube()]);
+  await Promise.all([renderLists(), renderAllowlist(), loadCustom(), renderYouTube(), renderWallSites()]);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes.allowlist) renderAllowlist();
+    if (changes.wallSites) renderWallSites();
     if (changes.lists) renderLists();
     if (changes.youtube || changes.feed || changes.feedState || changes.feedStatus) renderYouTube();
   });

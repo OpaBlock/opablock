@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 202612031228,
+  "version": 202612031357,
   "youtube": {
     "prune": [
       "adPlacements",
@@ -37,5 +37,9 @@
       "ad-slot-renderer",
       "ytm-rich-item-renderer:has(> ad-slot-renderer)"
     ]
+  },
+  "antiAdblock": {
+    "hide": [],
+    "always": []
   }
 }

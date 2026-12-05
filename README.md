@@ -23,6 +23,8 @@ it can reach nothing else. See [PRIVACY.md](PRIVACY.md).
 
 - Blocks ads (EasyList) and trackers (EasyPrivacy). Cookie-notice hiding (EasyList Cookie List) is optional.
 - Hides ad placeholders on pages (element hiding), including ads that appear after the page loads.
+- **Ad-blocker walls:** removes "please disable your ad blocker" overlays and unfreezes scrolling, using the
+  Adblock Warning Removal List plus automatic detection, with a one-click "Remove wall" in the popup.
 - One-click pause per site from the toolbar popup.
 - Custom filters in Adblock Plus syntax.
 - Settings backup and restore to a local file.

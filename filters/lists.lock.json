@@ -1,23 +1,30 @@
 {
   "ads": {
     "url": "https://easylist.to/easylist/easylist.txt",
-    "fetched": "2026-12-02T12:44:33.126Z",
-    "version": "202612021233",
-    "sha256": "23e6a73e69dc91054a70e825a86d6f713ebafe7f5618378bf8daa546503a63e3",
-    "bytes": 2099494
+    "fetched": "2026-12-03T13:53:52.495Z",
+    "version": "202612031339",
+    "sha256": "5bbccc9387493a0454574c099f3dd08d5317d0ac4ebd0e79597be0ac356ebb7e",
+    "bytes": 2108097
   },
   "privacy": {
     "url": "https://easylist.to/easylist/easyprivacy.txt",
-    "fetched": "2026-12-02T12:44:34.078Z",
-    "version": "202612021233",
-    "sha256": "96a1aa1af3e270377cb81d0b26ea354aba674392879d7c04d4b15d0c592c61a5",
-    "bytes": 1525966
+    "fetched": "2026-12-03T13:53:53.416Z",
+    "version": "202612031339",
+    "sha256": "4eefd5dcb723e92b135170d6b86708d95f93daac40b5c5c700fd9d74c93d9383",
+    "bytes": 1526418
   },
   "cookies": {
     "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
-    "fetched": "2026-12-02T12:44:34.393Z",
+    "fetched": "2026-12-03T13:53:53.739Z",
     "version": null,
-    "sha256": "8a6542436e738f7f80d4b2960ffff2b46d3204b63e033bb74b9fc96334709939",
-    "bytes": 909191
+    "sha256": "6f0131ca06f07b00e1f81d91b8c0469a01273aea85912e25febe18d230996980",
+    "bytes": 909154
+  },
+  "antiadblock": {
+    "url": "https://easylist-downloads.adblockplus.org/antiadblockfilters.txt",
+    "fetched": "2026-12-03T13:53:55.546Z",
+    "version": "202612031342",
+    "sha256": "9f37c3a0d270a10aa55b3b9b4dc2029d026673ee80606032b0ac9e5b5fc07ae5",
+    "bytes": 72740
   }
 }

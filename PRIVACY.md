@@ -28,7 +28,7 @@
 | Permission | Why |
 |---|---|
 | `declarativeNetRequest` | Hand blocking rules to the browser's built-in blocker. |
-| Access to all websites (`<all_urls>`), `scripting` | Hide ad elements inside pages, and remove ad data on YouTube. The content script reads only the `class` and `id` names of page elements to apply matching hiding rules. It never reads page text, form fields or cookies. On YouTube, a script deletes ad entries from the video player's data; it reads and sends nothing. |
+| Access to all websites (`<all_urls>`), `scripting` | Hide ad elements inside pages, and remove ad data on YouTube. The content script reads the `class` and `id` names of page elements to apply matching hiding rules. To recognise "please disable your ad blocker" walls, it also reads the text of large boxes covering the page, on the device only. It never reads form fields or cookies, and never stores or sends anything it reads. On YouTube, a script deletes ad entries from the video player's data; it reads and sends nothing. |
 | `storage` | Save your settings on this device. |
 | `activeTab` | Show the blocked-request count for the current tab when you open the popup (Chrome, Edge), without a "read your browsing history" permission. |
 | `alarms` | Check for YouTube fixes about once a day. |

@@ -65,7 +65,20 @@
     observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'id'] });
   }
 
+  const isTop = window.top === window;
+  const wall = globalThis.__opablockWall;
+
   send({ type: 'cosmetic:init' }).then((res) => {
     if (res && res.active && res.generic) startGeneric();
+    if (isTop && wall && res && res.wall && res.wall !== 'off') wall.start(res.wall);
   });
+
+  // "Remove wall" button in the popup.
+  if (isTop && wall) {
+    api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+      if (sender.id !== api.runtime.id || msg?.type !== 'wall:zap') return false;
+      sendResponse({ removed: wall.zap() });
+      return false;
+    });
+  }
 })();

@@ -185,3 +185,6 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--ma
   text-underline-offset: 3px;
 }
 .link-btn:disabled { color: var(--faint); cursor: default; }
+
+.sub { margin: 28px 0 8px; font-size: 15px; font-weight: 600; }
+.panel > h3.sub + p.muted { margin: 0 0 4px; font-size: 14px; }

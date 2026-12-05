@@ -28,7 +28,7 @@ const FEED_ALARM = 'opablock-feed';
 const FEED_PERIOD_MIN = 24 * 60;
 
 // Keys whose change requires re-applying rules (status keys are excluded).
-const SETTINGS_KEYS = ['lists', 'allowlist', 'customFilters', 'youtube', 'feed', 'feedState'];
+const SETTINGS_KEYS = ['lists', 'allowlist', 'customFilters', 'youtube', 'feed', 'feedState', 'wallSites'];
 
 const ICON_ON = { 16: '/icons/icon-16.png', 32: '/icons/icon-32.png', 48: '/icons/icon-48.png' };
 const ICON_OFF = { 16: '/icons/icon-off-16.png', 32: '/icons/icon-off-32.png', 48: '/icons/icon-off-48.png' };
@@ -40,7 +40,7 @@ const getMeta = () => (metaPromise ??= loadJSON('rulesets/meta.json'));
 
 export async function getSettings() {
   const meta = await getMeta();
-  const s = await chrome.storage.local.get(['lists', 'allowlist', 'customFilters', 'youtube', 'feed']);
+  const s = await chrome.storage.local.get(['lists', 'allowlist', 'customFilters', 'youtube', 'feed', 'wallSites']);
   const lists = {};
   for (const l of meta.lists) lists[l.id] = s.lists?.[l.id] ?? l.defaultEnabled;
   return {
@@ -49,6 +49,7 @@ export async function getSettings() {
     customFilters: s.customFilters ?? '',
     youtube: s.youtube ?? true,
     feed: s.feed ?? true,
+    wallSites: s.wallSites ?? [],
   };
 }
 
@@ -93,7 +94,7 @@ async function fetchText(url) {
 /** Download, verify and store the fixes feed. Sends nothing but the request itself. */
 async function updateFeed() {
   const settings = await getSettings();
-  if (!settings.youtube || !settings.feed) return { status: 'off' };
+  if (!settings.feed || (!settings.youtube && !settings.lists.antiadblock)) return { status: 'off' };
   const status = { checkedAt: Date.now() };
   try {
     const [text, sig] = await Promise.all([fetchText(FEED_URL), fetchText(`${FEED_URL}.sig`)]);
@@ -113,7 +114,7 @@ async function updateFeed() {
 
 async function scheduleFeed(settings) {
   if (!chrome.alarms) return;
-  if (!settings.youtube || !settings.feed) {
+  if (!settings.feed || (!settings.youtube && !settings.lists.antiadblock)) {
     await chrome.alarms.clear(FEED_ALARM);
     return;
   }
@@ -154,11 +155,18 @@ function getEngine() {
       meta.lists.filter((l) => settings.lists[l.id]).map((l) => loadJSON(`rulesets/${l.id}.cosmetic.json`)),
     );
     if (settings.customFilters) stores.push(compileFilters(settings.customFilters.split('\n')).cosmetic);
+    const feed = await getActiveFeed();
     if (settings.youtube) {
-      const { youtube } = await getActiveFeed();
-      stores.push({ specific: Object.fromEntries(YT_HOSTS.map((h) => [h, youtube.hide])) });
+      stores.push({ specific: Object.fromEntries(YT_HOSTS.map((h) => [h, feed.youtube.hide])) });
     }
-    return { engine: new CosmeticEngine(stores), allowlist: settings.allowlist };
+    const wallEnabled = !!settings.lists.antiadblock;
+    if (wallEnabled) stores.push(compileFilters(feed.antiAdblock.hide).cosmetic);
+    return {
+      engine: new CosmeticEngine(stores),
+      allowlist: settings.allowlist,
+      wallEnabled,
+      wallAlways: [...settings.wallSites, ...feed.antiAdblock.always],
+    };
   })());
 }
 
@@ -285,7 +293,7 @@ async function inject(tabId, frameId, selectors) {
 async function handleContentMessage(msg, sender) {
   const tabId = sender.tab?.id;
   if (tabId == null || !/^https?:/.test(sender.url || '')) return { active: false };
-  const { engine, allowlist } = await getEngine();
+  const { engine, allowlist, wallEnabled, wallAlways } = await getEngine();
   if (isAllowlisted(allowlist, sender.tab.url || sender.url)) return { active: false };
   const host = new URL(sender.url).hostname.toLowerCase();
   const frameId = sender.frameId ?? 0;
@@ -293,7 +301,9 @@ async function handleContentMessage(msg, sender) {
   if (msg.type === 'cosmetic:init') {
     const res = engine.forHost(host);
     await inject(tabId, frameId, res.selectors);
-    return { active: res.active, generic: res.generic };
+    let wall = 'off';
+    if (wallEnabled) wall = isAllowlisted(wallAlways, sender.url) ? 'always' : 'auto';
+    return { active: res.active, generic: res.generic, wall };
   }
   if (msg.type === 'cosmetic:tokens' && Array.isArray(msg.tokens)) {
     const tokens = msg.tokens.filter((t) => typeof t === 'string' && t.length < 256).slice(0, 5000);

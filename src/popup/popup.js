@@ -46,6 +46,38 @@ async function findActiveTab() {
   return active.find(isWeb) ?? tab;
 }
 
+// "Please disable your ad blocker" walls: manual removal and per-site always-on.
+async function setupWallTools(tab, host) {
+  const { lists = {}, wallSites = [] } = await chrome.storage.local.get(['lists', 'wallSites']);
+  if (lists.antiadblock === false) return; // "Ad-blocker warnings" turned off in settings
+  $('wall-tools').hidden = false;
+
+  const always = $('wall-always');
+  always.checked = wallSites.some((a) => covers(a, host));
+
+  const zap = async () => {
+    $('zap-result').textContent = '';
+    try {
+      const res = await chrome.tabs.sendMessage(tab.id, { type: 'wall:zap' }, { frameId: 0 });
+      $('zap-result').textContent = res?.removed
+        ? `Removed ${res.removed} overlay${res.removed > 1 ? 's' : ''}.`
+        : 'No wall found on this page.';
+    } catch {
+      $('zap-result').textContent = 'Reload the page, then try again.';
+    }
+  };
+  $('zap').addEventListener('click', zap);
+
+  always.addEventListener('change', async () => {
+    const { wallSites: cur = [] } = await chrome.storage.local.get('wallSites');
+    const next = always.checked
+      ? [...new Set([...cur, host])].sort()
+      : cur.filter((a) => !covers(a, host));
+    await chrome.storage.local.set({ wallSites: next });
+    if (always.checked) zap();
+  });
+}
+
 async function main() {
   $('settings').addEventListener('click', () => { chrome.runtime.openOptionsPage(); window.close(); });
 
@@ -81,7 +113,10 @@ async function main() {
   let on = !covering;
   render(on);
   if (covering && covering !== host) $('hint').textContent = `Paused for all of ${covering}`;
-  if (on) showBlockedCount(tab.id);
+  if (on) {
+    showBlockedCount(tab.id);
+    setupWallTools(tab, host);
+  }
 
   $('power').addEventListener('click', async () => {
     on = !on;

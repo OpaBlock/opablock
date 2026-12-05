@@ -39,9 +39,25 @@ test('parseFeed keeps only safe data', () => {
     },
     code: 'alert(1)',
   }));
-  assert.deepEqual(f, { version: 7, youtube: { prune: ['playerAds', 'a.b.c'], hide: ['#ok'] } });
+  assert.deepEqual(f, {
+    version: 7,
+    youtube: { prune: ['playerAds', 'a.b.c'], hide: ['#ok'] },
+    antiAdblock: { hide: [], always: [] },
+  });
   assert.throws(() => parseFeed('{"schema":2,"version":1}'));
   assert.throws(() => parseFeed('{"schema":1,"version":-1}'));
+});
+
+test('wall fixes: only site-specific hiding rules and valid hosts', () => {
+  const f = parseFeed(JSON.stringify({
+    schema: 1,
+    version: 8,
+    antiAdblock: {
+      hide: ['news.example##.adblock-wall', '##.global-rule', 'x.com#@#.exception', '||ads.com^', 'a.com##.x{color:red}', 'a.com##+js(nobab)'],
+      always: ['Wall.Example', 'not a host', 'localhost'],
+    },
+  }));
+  assert.deepEqual(f.antiAdblock, { hide: ['news.example##.adblock-wall'], always: ['wall.example'] });
 });
 
 // Run youtube/main.js against fake page globals.

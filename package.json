@@ -1,6 +1,6 @@
 {
   "name": "opablock",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Private, open-source ad and tracker blocker for Chrome, Edge, Firefox, Brave, Opera and Safari.",
   "license": "GPL-3.0-or-later",
